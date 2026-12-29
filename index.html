@@ -124,8 +124,11 @@
 
       <!-- Policy List -->
       <div class="lg:col-span-5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">פוליסות שנמצאו</h2>
+        <div class="flex items-center justify-between px-1 gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">פוליסות שנמצאו</h2>
+            <span id="data-source-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200"></span>
+          </div>
           <span id="results-label" class="text-xs text-slate-500"></span>
         </div>
         <div id="policy-list" class="flex flex-col gap-2.5 lg:max-h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pl-1"></div>
@@ -1101,6 +1104,17 @@
         return true;
       });
 
+      if (q) {
+        base.sort((a, b) => {
+          const aExact = (a.policyNumber || '').toLowerCase() === q ? 1 : 0;
+          const bExact = (b.policyNumber || '').toLowerCase() === q ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+          const aStarts = (a.policyNumber || '').toLowerCase().startsWith(q) ? 1 : 0;
+          const bStarts = (b.policyNumber || '').toLowerCase().startsWith(q) ? 1 : 0;
+          return bStarts - aStarts;
+        });
+      }
+
       if (!yq) return base;
 
       const parsedDate = parseFlexibleDate(yq, true);
@@ -1862,7 +1876,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'policies_backup.json';
+      a.download = 'policies.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1891,8 +1905,29 @@
       reader.readAsText(file);
     });
 
-    // Initial render
+    async function loadExternalPoliciesJson() {
+      try {
+        const res = await fetch('./policies.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const externalData = await res.json();
+        if (Array.isArray(externalData) && externalData.length > 0) {
+          policies = externalData.map(normalizePolicyDates);
+          selectedId = policies[0].id;
+          const badge = document.getElementById('data-source-badge');
+          if (badge) {
+            badge.textContent = 'נטען מ-policies.json';
+            badge.classList.remove('hidden');
+          }
+          renderAll();
+        }
+      } catch (e) {
+        // Fallback silently to embedded policies when opened locally or in preview
+      }
+    }
+
+    // Initial render + attempt loading ./policies.json on GitHub Pages
     renderAll();
+    loadExternalPoliciesJson();
     searchInput.focus();
   </script>
 </body>
