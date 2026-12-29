@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>שליף פוליסות — תביעות בריאות</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Heebo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">שליף פוליסות מהיר</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">איתור מיידי של תנאי פוליסה קבועים ליישוב תביעות</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden sm:inline">ייצוא</span>
+        </button>
+        <label for="file-import" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden sm:inline">ייבוא</span>
+        </label>
+        <input id="file-import" type="file" accept=".json" class="hidden" />
+        <button id="btn-add-policy" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-500 hover:bg-teal-400 text-slate-950 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>הוסף פוליסה</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
+
+    <!-- Search & Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200/80">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            autocomplete="off"
+            placeholder="חפשי לפי מספר פוליסה (למשל 331, 2140), שם קולקטיב או חריג..."
+            class="w-full pr-11 pl-10 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 focus:bg-white transition"
+          />
+          <button id="btn-clear-search" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-md" aria-label="נקה חיפוש">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="year-search-wrapper" class="hidden relative md:w-64 shrink-0 fade-in">
+          <svg class="w-4 h-4 text-indigo-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <input
+            id="year-search-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="תאריך (למשל 082021 או 2021)"
+            class="w-full pr-10 pl-8 py-3 rounded-xl bg-indigo-50/60 border border-indigo-300 text-sm font-medium text-indigo-950 placeholder:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          />
+          <button id="btn-clear-year" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-400 hover:text-indigo-700 p-1 rounded-md" aria-label="נקה סינון תאריך">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0" role="tablist" aria-label="סינון לפי סוג פוליסה">
+          <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm">
+            הכל (<span id="count-all">0</span>)
+          </button>
+          <button type="button" data-filter="collective" class="filter-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
+            קולקטיב (<span id="count-collective">0</span>)
+          </button>
+          <button type="button" data-filter="private" class="filter-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
+            פרט (<span id="count-private">0</span>)
+          </button>
+        </div>
+      </div>
+      <div id="edition-quick-bar" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 fade-in">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-indigo-800">מהדורות פרט:</span>
+          <div id="edition-quick-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="parsed-date-status" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg"></div>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: List + Fast Cheat-Sheet Detail -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Policy List -->
+      <div class="lg:col-span-5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">פוליסות שנמצאו</h2>
+          <span id="results-label" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="policy-list" class="flex flex-col gap-2.5 lg:max-h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pl-1"></div>
+      </div>
+
+      <!-- Detail Cheat-Sheet Panel -->
+      <div class="lg:col-span-7 lg:sticky lg:top-20">
+        <div id="policy-detail" class="bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Add / Edit Policy Modal -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden my-auto fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold">הוספת פוליסה חדשה</h3>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg transition" aria-label="סגור">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="policy-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="field-id" />
+
+        <!-- Type Switch -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">סוג פוליסה</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="policyType" value="collective" class="peer sr-only" checked />
+              <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-900 transition">
+                קולקטיב (ללא מהדורות)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="policyType" value="private" class="peer sr-only" />
+              <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 transition">
+                פרט (עם גרסה / מהדורה)
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="field-number" class="block text-sm font-semibold text-slate-700 mb-1">מספר פוליסה *</label>
+            <input id="field-number" type="text" required placeholder="למשל 331 או 2140" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="field-name" class="block text-sm font-semibold text-slate-700 mb-1">שם פוליסה / קולקטיב</label>
+            <input id="field-name" type="text" placeholder="למשל בנק הפועלים" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <!-- Version (only for Private) -->
+        <div id="version-wrapper" class="hidden">
+          <label for="field-version" class="block text-sm font-semibold text-indigo-900 mb-1">גרסה / מהדורה (חובה לפוליסת פרט) *</label>
+          <input id="field-version" type="text" placeholder="למשל 052019 או 05/2019 (יומר אוטומטית ל-MM/YYYY)" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Insured Event -->
+        <div>
+          <label for="field-event-select" class="block text-sm font-semibold text-slate-700 mb-1">מקרה הביטוח *</label>
+          <select id="field-event-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="תרופה מחוץ לסל">תרופה מחוץ לסל</option>
+            <option value="ניטלה / ניטלת">ניטלה / ניטלת</option>
+            <option value="__custom__">אפשרות אחרת (הקלדה חופשית)...</option>
+          </select>
+          <input id="field-event-custom" type="text" placeholder="הקלידי את מקרה הביטוח..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <!-- Drug Definition -->
+        <div>
+          <label for="field-drug-select" class="block text-sm font-semibold text-slate-700 mb-1">הגדרת תרופה בפוליסה *</label>
+          <select id="field-drug-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="חומר כימי או ביולוגי">חומר כימי או ביולוגי</option>
+            <option value="חומר כימי">חומר כימי</option>
+            <option value="__custom__">אחר...</option>
+          </select>
+          <input id="field-drug-custom" type="text" placeholder="הגדרת תרופה..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <!-- Exclusions (Title + Full Policy Wording) -->
+        <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-sm font-bold text-amber-950">חריגים (שם קצר + נוסח מלא בלחיצה)</label>
+            <button id="btn-add-excl-row" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">+ הוסף חריג</button>
+          </div>
+          <div id="exclusion-presets" class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="עודף משקל" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ עודף משקל</button>
+            <button type="button" data-preset="הריון" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ הריון</button>
+            <button type="button" data-preset="אנונות" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ אנונות</button>
+            <button type="button" data-preset="טיפולי פריון" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ טיפולי פריון</button>
+            <button type="button" data-preset="אסתטיקה" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ אסתטיקה</button>
+            <button type="button" data-preset="גמילה מעישון" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ גמילה מעישון</button>
+            <button type="button" data-preset="תרופה ניסיונית" class="excl-preset-btn px-2 py-1 rounded-lg text-xs font-medium bg-white text-amber-900 border border-amber-200 hover:bg-amber-100 transition">+ תרופה ניסיונית</button>
+          </div>
+          <div id="exclusions-editor-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Cap & Renewal -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="field-cap" class="block text-sm font-semibold text-slate-700 mb-1">תקרת כיסוי *</label>
+              <input id="field-cap" type="text" required placeholder="למשל 2,000,000 ₪" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">האם התקרה מתחדשת?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="policyRenews" value="yes" class="peer sr-only" checked />
+                  <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-900 transition">
+                    מתחדשת
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="policyRenews" value="no" class="peer sr-only" />
+                  <div class="text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-900 transition">
+                    לא מתחדשת
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="renewal-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="field-frequency" class="block text-xs font-semibold text-slate-600 mb-1">תדירות התחדשות</label>
+              <input id="field-frequency" type="text" placeholder="למשל כל שנתיים" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="field-next-renewal" class="block text-xs font-semibold text-slate-600 mb-1">מועד החידוש הבא</label>
+              <input id="field-next-renewal" type="text" placeholder="למשל 122028 או 12/2028" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="field-notes" class="block text-sm font-semibold text-slate-700 mb-1">הערות / שדות נוספים (אופציונלי)</label>
+          <textarea id="field-notes" rows="2" placeholder="דגשים מיוחדים, חריגים נוספים או הפניה לסעיף..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">ביטול</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition">שמור פוליסה</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 fade-in">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">מחיקת פוליסה</h3>
+      <p id="delete-modal-text" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-delete" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">ביטול</button>
+        <button id="btn-confirm-delete" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">מחק</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border border-slate-700"></div>
+
+  <script>
+    const STORAGE_KEY = 'migdal_policy_cheatsheet_v6';
+
+    const DEFAULT_POLICIES = [
+  {
+    "id": "pol-331",
+    "type": "collective",
+    "policyNumber": "331",
+    "policyName": "בנק הפועלים",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      }
+    ],
+    "coverageCap": "2,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "12/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-2140-5-2019",
+    "type": "private",
+    "policyNumber": "2140",
+    "policyName": "פוליסת פרט 2140",
+    "version": "05/2019",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "טיפולי פריון",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי פוריות, הפריה חוץ-גופית (IVF), השראת ביוץ או שימור פוריות מסיבות שאינן אונקולוגיות."
+      }
+    ],
+    "coverageCap": "3,000,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": ""
+  },
+  {
+    "id": "pol-2140-06-2020",
+    "type": "private",
+    "policyNumber": "2140",
+    "policyName": "פוליסת פרט 2140",
+    "version": "06/2020",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "גמילה מעישון",
+        "detail": "הפוליסה מחריגה תרופות, תחליפי ניקוטין ותכשירים המיועדים לגמילה מעישון או להפחתת צריכת טבק."
+      }
+    ],
+    "coverageCap": "3,500,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל 3 שנים",
+    "nextRenewal": "06/2029",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "מהדורת 06/2020 (נתוני דוגמה לבדיקה)."
+  },
+  {
+    "id": "pol-412",
+    "type": "collective",
+    "policyNumber": "412",
+    "policyName": "חברת החשמל",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      },
+      {
+        "title": "ויטמינים ותוספים",
+        "detail": "אין כיסוי לויטמינים, מינרלים, תוספי תזונה, צמחי מרפא ותכשירים הומאופתיים, גם אם נרשמו על ידי רופא, אלא אם הוגדרו כתרופת מרשם חיונית למחלה מטבולית מוכרת."
+      }
+    ],
+    "coverageCap": "5,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל 3 שנים",
+    "nextRenewal": "01/2029",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "כולל הרחבה לתרופות יתום ללא תקופת אכשרה נוספת."
+  },
+  {
+    "id": "pol-508",
+    "type": "collective",
+    "policyNumber": "508",
+    "policyName": "התעשייה האווירית",
+    "version": "",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "תרופה ניסיונית",
+        "detail": "לא יכוסו תרופות המוגדרות כניסיוניות או הניתנות במסגרת מחקר קליני שטרם קיבלו אישור שיווק (FDA / EMA / משרד הבריאות) להתוויה המבוקשת."
+      }
+    ],
+    "coverageCap": "2,500,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "07/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-619",
+    "type": "collective",
+    "policyNumber": "619",
+    "policyName": "בנק לאומי",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      },
+      {
+        "title": "גמילה מעישון",
+        "detail": "הפוליסה מחריגה תרופות, תחליפי ניקוטין ותכשירים המיועדים לגמילה מעישון או להפחתת צריכת טבק."
+      }
+    ],
+    "coverageCap": "1,500,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": "השתתפות עצמית קבועה לפי נספח ג'."
+  },
+  {
+    "id": "pol-704",
+    "type": "collective",
+    "policyNumber": "704",
+    "policyName": "עיריית תל אביב-יפו",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "טיפולי פריון",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי פוריות, הפריה חוץ-גופית (IVF), השראת ביוץ או שימור פוריות מסיבות שאינן אונקולוגיות."
+      }
+    ],
+    "coverageCap": "2,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "03/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-815",
+    "type": "collective",
+    "policyNumber": "815",
+    "policyName": "רכבת ישראל",
+    "version": "",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "שיניים",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי שיניים, חניכיים או כירורגיית פה ולסת, למעט טיפול בגידול ממאיר או שיקום בעקבות תאונה."
+      }
+    ],
+    "coverageCap": "1,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנה",
+    "nextRenewal": "12/2027",
+    "drugDefinition": "חומר כימי",
+    "notes": "חריג עודף משקל לא חל במקרה של סוכרת סוג 2."
+  },
+  {
+    "id": "pol-922",
+    "type": "collective",
+    "policyNumber": "922",
+    "policyName": "רפאל מערכות לחימה",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [],
+    "coverageCap": "4,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל 3 שנים",
+    "nextRenewal": "09/2029",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-105",
+    "type": "collective",
+    "policyNumber": "105",
+    "policyName": "בזק",
+    "version": "",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "אלכוהול וסמים",
+        "detail": "הפוליסה אינה מכסה תרופות לטיפול בהתמכרות לאלכוהול או לסמים או למצבים רפואיים הנובעים ישירות משימוש בהם."
+      }
+    ],
+    "coverageCap": "1,800,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": ""
+  },
+  {
+    "id": "pol-247",
+    "type": "collective",
+    "policyNumber": "247",
+    "policyName": "אל על",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "טיפולי פריון",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי פוריות, הפריה חוץ-גופית (IVF), השראת ביוץ או שימור פוריות מסיבות שאינן אונקולוגיות."
+      },
+      {
+        "title": "תרופה ניסיונית",
+        "detail": "לא יכוסו תרופות המוגדרות כניסיוניות או הניתנות במסגרת מחקר קליני שטרם קיבלו אישור שיווק (FDA / EMA / משרד הבריאות) להתוויה המבוקשת."
+      }
+    ],
+    "coverageCap": "2,200,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "06/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "נדרש אישור רופא מומחה מתחום המחלה בלבד."
+  },
+  {
+    "id": "pol-389",
+    "type": "collective",
+    "policyNumber": "389",
+    "policyName": "אינטל ישראל",
+    "version": "",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      }
+    ],
+    "coverageCap": "6,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "01/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-540",
+    "type": "collective",
+    "policyNumber": "540",
+    "policyName": "עובדי מדינה — משרד החינוך",
+    "version": "",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "גמילה מעישון",
+        "detail": "הפוליסה מחריגה תרופות, תחליפי ניקוטין ותכשירים המיועדים לגמילה מעישון או להפחתת צריכת טבק."
+      },
+      {
+        "title": "ויטמינים ותוספים",
+        "detail": "אין כיסוי לויטמינים, מינרלים, תוספי תזונה, צמחי מרפא ותכשירים הומאופתיים, גם אם נרשמו על ידי רופא, אלא אם הוגדרו כתרופת מרשם חיונית למחלה מטבולית מוכרת."
+      }
+    ],
+    "coverageCap": "1,200,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": ""
+  },
+  {
+    "id": "pol-2140-01-2023",
+    "type": "private",
+    "policyNumber": "2140",
+    "policyName": "פוליסת פרט 2140",
+    "version": "01/2023",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      }
+    ],
+    "coverageCap": "4,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "01/2029",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "מהדורה מעודכנת — הוסר חריג עודף משקל."
+  },
+  {
+    "id": "pol-2155-03-2018",
+    "type": "private",
+    "policyNumber": "2155",
+    "policyName": "בריאות פרטית מורחבת",
+    "version": "03/2018",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "תרופה ניסיונית",
+        "detail": "לא יכוסו תרופות המוגדרות כניסיוניות או הניתנות במסגרת מחקר קליני שטרם קיבלו אישור שיווק (FDA / EMA / משרד הבריאות) להתוויה המבוקשת."
+      }
+    ],
+    "coverageCap": "1,500,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": ""
+  },
+  {
+    "id": "pol-2155-09-2021",
+    "type": "private",
+    "policyNumber": "2155",
+    "policyName": "בריאות פרטית מורחבת",
+    "version": "09/2021",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "טיפולי פריון",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי פוריות, הפריה חוץ-גופית (IVF), השראת ביוץ או שימור פוריות מסיבות שאינן אונקולוגיות."
+      }
+    ],
+    "coverageCap": "2,500,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל 3 שנים",
+    "nextRenewal": "09/2027",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-2155-04-2024",
+    "type": "private",
+    "policyNumber": "2155",
+    "policyName": "בריאות פרטית מורחבת",
+    "version": "04/2024",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      },
+      {
+        "title": "גמילה מעישון",
+        "detail": "הפוליסה מחריגה תרופות, תחליפי ניקוטין ותכשירים המיועדים לגמילה מעישון או להפחתת צריכת טבק."
+      }
+    ],
+    "coverageCap": "3,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "04/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "כולל תרופות מותאמות אישית (גנומיות)."
+  },
+  {
+    "id": "pol-3080-07-2017",
+    "type": "private",
+    "policyNumber": "3080",
+    "policyName": "תרופות פלטינום פרט",
+    "version": "07/2017",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "שיניים",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי שיניים, חניכיים או כירורגיית פה ולסת, למעט טיפול בגידול ממאיר או שיקום בעקבות תאונה."
+      }
+    ],
+    "coverageCap": "2,000,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": ""
+  },
+  {
+    "id": "pol-3080-11-2020",
+    "type": "private",
+    "policyNumber": "3080",
+    "policyName": "תרופות פלטינום פרט",
+    "version": "11/2020",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "טיפולי פריון",
+        "detail": "לא יכוסו תרופות הניתנות במסגרת טיפולי פוריות, הפריה חוץ-גופית (IVF), השראת ביוץ או שימור פוריות מסיבות שאינן אונקולוגיות."
+      }
+    ],
+    "coverageCap": "3,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "11/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-3080-02-2025",
+    "type": "private",
+    "policyNumber": "3080",
+    "policyName": "תרופות פלטינום פרט",
+    "version": "02/2025",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [],
+    "coverageCap": "5,000,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל 3 שנים",
+    "nextRenewal": "02/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": "מהדורה חדשה עם תקרה מוגדלת."
+  },
+  {
+    "id": "pol-4120-01-2016",
+    "type": "private",
+    "policyNumber": "4120",
+    "policyName": "מסלול בסיסי תרופות",
+    "version": "01/2016",
+    "insuredEvent": "ניטלה / ניטלת",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "חריג כללי להשמנת יתר ולתרופות לירידה במשקל — ללא פירוט חריגים או סייגים נוספים בנוסח הפוליסה."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "אסתטיקה",
+        "detail": "אין כיסוי לתרופות או תכשירים שמטרתם אסתטית או קוסמטית בלבד (כגון טיפול בנשירת שיער, הבהרת עור, צלקות אסתטיות או אנטי-אייג'ינג), אלא אם מדובר בשיקום לאחר תאונה או מחלה ממארת."
+      },
+      {
+        "title": "תרופה ניסיונית",
+        "detail": "לא יכוסו תרופות המוגדרות כניסיוניות או הניתנות במסגרת מחקר קליני שטרם קיבלו אישור שיווק (FDA / EMA / משרד הבריאות) להתוויה המבוקשת."
+      }
+    ],
+    "coverageCap": "1,000,000 ₪",
+    "renews": false,
+    "renewalFrequency": "",
+    "nextRenewal": "",
+    "drugDefinition": "חומר כימי",
+    "notes": "פוליסה ותיקה — לבדוק נספח הרחבה אם נרכש."
+  },
+  {
+    "id": "pol-4120-08-2022",
+    "type": "private",
+    "policyNumber": "4120",
+    "policyName": "מסלול בסיסי תרופות",
+    "version": "08/2022",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "עודף משקל",
+        "detail": "לא יכוסו תרופות המיועדות לירידה במשקל או לטיפול בהשמנת יתר (כולל זריקות הרזיה), אלא אם כן התרופה נרשמה לטיפול במחלת סוכרת סוג 2 מאובחנת או במצב לבבי מסכן חיים בהתאם להתוויה המאושרת."
+      },
+      {
+        "title": "הריון",
+        "detail": "הפוליסה אינה מכסה תרופות הקשורות להריון, לידה, מניעת הריון, הפסקת הריון או סיבוכי הריון ולידה, למעט מצב חירום רפואי מסכן חיים שאינו כלול בסל הבריאות."
+      },
+      {
+        "title": "גמילה מעישון",
+        "detail": "הפוליסה מחריגה תרופות, תחליפי ניקוטין ותכשירים המיועדים לגמילה מעישון או להפחתת צריכת טבק."
+      }
+    ],
+    "coverageCap": "1,500,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "08/2028",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  },
+  {
+    "id": "pol-5510-10-2023",
+    "type": "private",
+    "policyNumber": "5510",
+    "policyName": "בריאות משפחתית פלוס",
+    "version": "10/2023",
+    "insuredEvent": "תרופה מחוץ לסל",
+    "exclusions": [
+      {
+        "title": "אנונות",
+        "detail": "לא יכוסו תרופות לטיפול בהפרעות בתפקוד המיני או באין-אונות (אנונות) מכל סיבה שהיא, למעט במקרים שבהם הבעיה נובעת ישירות מניתוח אונקולוגי מוכח באזור האגן."
+      },
+      {
+        "title": "ויטמינים ותוספים",
+        "detail": "אין כיסוי לויטמינים, מינרלים, תוספי תזונה, צמחי מרפא ותכשירים הומאופתיים, גם אם נרשמו על ידי רופא, אלא אם הוגדרו כתרופת מרשם חיונית למחלה מטבולית מוכרת."
+      }
+    ],
+    "coverageCap": "4,500,000 ₪",
+    "renews": true,
+    "renewalFrequency": "כל שנתיים",
+    "nextRenewal": "10/2027",
+    "drugDefinition": "חומר כימי או ביולוגי",
+    "notes": ""
+  }
+];
+
+    let policies = loadPolicies();
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let yearSearchQuery = '';
+    let selectedId = policies.length ? policies[0].id : null;
+    let activeExclusionIndex = null;
+    let pendingDeleteId = null;
+    let toastTimer = null;
+
+    function parseFlexibleDate(raw, isSearch = false) {
+      if (!raw) return null;
+      const str = String(raw).trim();
+      if (!str) return null;
+
+      let month = null;
+      let year = null;
+
+      // Case 1: Pure digits (no slashes/dots/spaces needed)
+      if (/^\d+$/.test(str)) {
+        if (str.length === 4) {
+          const y = Number(str);
+          if (y >= 1950 && y <= 2100) {
+            year = y;
+            month = isSearch ? 12 : 1; // For search "2021", latest edition up to 12/2021
+          }
+        } else if (str.length === 5) {
+          // MYYYY e.g. 52019 -> 05/2019
+          month = Number(str.slice(0, 1));
+          year = Number(str.slice(1));
+        } else if (str.length === 6) {
+          const first2 = Number(str.slice(0, 2));
+          const last4 = Number(str.slice(2));
+          if (first2 >= 1 && first2 <= 12 && last4 >= 1950 && last4 <= 2100) {
+            // MMYYYY e.g. 082021
+            month = first2;
+            year = last4;
+          } else {
+            // DDMMYY e.g. 150821
+            const mm = Number(str.slice(2, 4));
+            const yy = Number(str.slice(4, 6));
+            if (mm >= 1 && mm <= 12) {
+              month = mm;
+              year = yy >= 50 ? 1900 + yy : 2000 + yy;
+            }
+          }
+        } else if (str.length === 8) {
+          // DDMMYYYY e.g. 15082021
+          const mm = Number(str.slice(2, 4));
+          const yyyy = Number(str.slice(4, 8));
+          if (mm >= 1 && mm <= 12 && yyyy >= 1950 && yyyy <= 2100) {
+            month = mm;
+            year = yyyy;
+          }
+        }
+      } else {
+        // Case 2: Separated by /, ., -, or space
+        const parts = str.split(/[\/.\-\s]+/).filter(Boolean).map(Number);
+        if (parts.some(Number.isNaN)) return null;
+        if (parts.length === 2) {
+          if (parts[0] >= 1950 && parts[0] <= 2100 && parts[1] >= 1 && parts[1] <= 12) {
+            year = parts[0];
+            month = parts[1];
+          } else if (parts[0] >= 1 && parts[0] <= 12) {
+            month = parts[0];
+            year = parts[1] < 100 ? (parts[1] >= 50 ? 1900 + parts[1] : 2000 + parts[1]) : parts[1];
+          }
+        } else if (parts.length === 3) {
+          // DD/MM/YYYY or DD/MM/YY
+          if (parts[1] >= 1 && parts[1] <= 12) {
+            month = parts[1];
+            year = parts[2] < 100 ? (parts[2] >= 50 ? 1900 + parts[2] : 2000 + parts[2]) : parts[2];
+          }
+        }
+      }
+
+      if (!month || !year || month < 1 || month > 12 || year < 1950 || year > 2100) return null;
+      const mmStr = String(month).padStart(2, '0');
+      return {
+        month,
+        year,
+        value: year * 12 + month,
+        display: `${mmStr}/${year}`,
+        yearOnly: /^\d{4}$/.test(str)
+      };
+    }
+
+    function formatUnifiedDate(raw) {
+      if (!raw) return '';
+      const parsed = parseFlexibleDate(raw, false);
+      return parsed ? parsed.display : String(raw).trim();
+    }
+
+    function normalizePolicyDates(p) {
+      return {
+        ...p,
+        version: p.type === 'private' ? formatUnifiedDate(p.version) : '',
+        nextRenewal: p.renews ? formatUnifiedDate(p.nextRenewal) : ''
+      };
+    }
+
+    function loadPolicies() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(normalizePolicyDates);
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_POLICIES)).map(normalizePolicyDates);
+    }
+
+    function savePolicies() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(policies));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getPolicyExclusions(p) {
+      if (Array.isArray(p.exclusions)) {
+        return p.exclusions
+          .filter(Boolean)
+          .map(item => typeof item === 'string'
+            ? { title: item, detail: '' }
+            : { title: (item.title || '').trim(), detail: (item.detail || '').trim() }
+          )
+          .filter(item => item.title);
+      }
+      if (p.obesityExclusion && !p.obesityExclusion.includes('אין חריג')) {
+        return [{ title: 'עודף משקל', detail: p.obesityExclusion }];
+      }
+      return [];
+    }
+
+    function matchesMainQuery(p, q) {
+      if (!q) return true;
+      const exclText = getPolicyExclusions(p).map(e => `${e.title} ${e.detail}`).join(' ');
+      const haystack = [
+        p.policyNumber,
+        p.policyName,
+        p.version,
+        p.insuredEvent,
+        exclText,
+        p.drugDefinition,
+        p.notes
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    }
+
+    function getFilteredPolicies() {
+      const q = searchQuery.trim().toLowerCase();
+      const yq = yearSearchQuery.trim();
+      const base = policies.filter(p => {
+        if (activeFilter !== 'all' && p.type !== activeFilter) return false;
+        if (!matchesMainQuery(p, q)) return false;
+        return true;
+      });
+
+      if (!yq) return base;
+
+      const parsedDate = parseFlexibleDate(yq, true);
+      const privateOnly = base.filter(p => p.type === 'private');
+
+      if (!parsedDate) {
+        // Fallback partial text match while user is still typing
+        const yqLower = yq.toLowerCase();
+        return privateOnly.filter(p => (p.version || '').toLowerCase().includes(yqLower));
+      }
+
+      // Group private policies by policyNumber and pick the LATEST edition <= parsedDate
+      const bestByPolicyNum = new Map();
+      privateOnly.forEach(p => {
+        const ed = parseFlexibleDate(p.version, false);
+        if (!ed || ed.value > parsedDate.value) return;
+        const key = p.policyNumber;
+        const currentBest = bestByPolicyNum.get(key);
+        if (!currentBest || ed.value > currentBest.edValue) {
+          bestByPolicyNum.set(key, { policy: p, edValue: ed.value });
+        }
+      });
+
+      return Array.from(bestByPolicyNum.values()).map(entry => entry.policy);
+    }
+
+    function updateYearSearchUI() {
+      const wrapper = document.getElementById('year-search-wrapper');
+      const quickBar = document.getElementById('edition-quick-bar');
+      const quickPills = document.getElementById('edition-quick-pills');
+      const q = searchQuery.trim().toLowerCase();
+
+      const matchingPrivate = policies.filter(p => p.type === 'private' && matchesMainQuery(p, q));
+      const shouldShowYearSearch = activeFilter === 'private' || (activeFilter === 'all' && q !== '' && matchingPrivate.length > 0);
+
+      if (activeFilter === 'collective') {
+        wrapper.classList.add('hidden');
+        quickBar.classList.add('hidden');
+        if (yearSearchQuery) {
+          yearSearchQuery = '';
+          document.getElementById('year-search-input').value = '';
+          document.getElementById('btn-clear-year').classList.add('hidden');
+        }
+        return;
+      }
+
+      wrapper.classList.toggle('hidden', !shouldShowYearSearch);
+
+      const statusEl = document.getElementById('parsed-date-status');
+      const parsedSearch = parseFlexibleDate(yearSearchQuery, true);
+
+      const uniqueVersions = Array.from(new Set(matchingPrivate.map(p => p.version).filter(Boolean)))
+        .sort((a, b) => {
+          const pa = parseFlexibleDate(a, false);
+          const pb = parseFlexibleDate(b, false);
+          return (pa ? pa.value : 0) - (pb ? pb.value : 0);
+        });
+
+      if (shouldShowYearSearch && (uniqueVersions.length > 0 || parsedSearch)) {
+        quickBar.classList.remove('hidden');
+        const allActive = yearSearchQuery.trim() === '';
+        quickPills.innerHTML = `
+          <button type="button" data-edition="" class="edition-pill px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+            allActive ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+          }">כל המהדורות</button>
+          ${uniqueVersions.map(v => {
+            const isSelected = parsedSearch && parsedSearch.display === v && !parsedSearch.yearOnly;
+            return `<button type="button" data-edition="${escapeHtml(v)}" class="edition-pill px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+              isSelected ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+            }">${escapeHtml(v)}</button>`;
+          }).join('')}
+        `;
+
+        if (parsedSearch) {
+          statusEl.textContent = parsedSearch.yearOnly
+            ? `מציג מהדורה עדכנית לשנת ${parsedSearch.year}`
+            : `מציג מהדורה עדכנית ל-${parsedSearch.display}`;
+          statusEl.classList.remove('hidden');
+        } else {
+          statusEl.classList.add('hidden');
+        }
+      } else {
+        quickBar.classList.add('hidden');
+        statusEl.classList.add('hidden');
+      }
+    }
+
+    function renderCounts() {
+      document.getElementById('count-all').textContent = policies.length;
+      document.getElementById('count-collective').textContent = policies.filter(p => p.type === 'collective').length;
+      document.getElementById('count-private').textContent = policies.filter(p => p.type === 'private').length;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === activeFilter;
+        btn.className = isActive
+          ? 'filter-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm'
+          : 'filter-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredPolicies();
+      const listEl = document.getElementById('policy-list');
+      const labelEl = document.getElementById('results-label');
+
+      labelEl.textContent = filtered.length === 1 ? 'פוליסה אחת' : `${filtered.length} פוליסות`;
+
+      if (filtered.length === 0) {
+        const parsedEmptyDate = parseFlexibleDate(yearSearchQuery, true);
+        const emptySubtitle = parsedEmptyDate
+          ? `לא נמצאה מהדורת פרט שהייתה בתוקף נכון ל-${parsedEmptyDate.yearOnly ? parsedEmptyDate.year : parsedEmptyDate.display}`
+          : 'נסי מספר אחר או הוסיפי פוליסה חדשה למעלה';
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+            <p class="text-slate-600 font-medium mb-1">לא נמצאו פוליסות תואמות</p>
+            <p class="text-xs text-slate-400">${escapeHtml(emptySubtitle)}</p>
+          </div>
+        `;
+        renderDetail(null);
+        return;
+      }
+
+      if (!filtered.some(p => p.id === selectedId)) {
+        selectedId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const isSelected = p.id === selectedId;
+        const isCollective = p.type === 'collective';
+        const typeBadge = isCollective
+          ? '<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">קולקטיב</span>'
+          : `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">פרט · ${escapeHtml(p.version || 'ללא גרסה')}</span>`;
+
+        const titleText = p.policyName && p.policyName !== p.policyNumber
+          ? escapeHtml(p.policyName)
+          : (isCollective ? `קולקטיב ${escapeHtml(p.policyNumber)}` : `פוליסת פרט ${escapeHtml(p.policyNumber)}`);
+
+        const renewMini = p.renews
+          ? `<span class="text-emerald-700 font-medium">מתחדשת (${escapeHtml(p.nextRenewal || p.renewalFrequency || 'כן')})</span>`
+          : '<span class="text-rose-700 font-medium">לא מתחדשת</span>';
+
+        return `
+          <button type="button" data-policy-id="${escapeHtml(p.id)}"
+            class="policy-item w-full text-right p-4 rounded-2xl border transition flex flex-col gap-2 ${
+              isSelected
+                ? 'bg-white border-teal-500 ring-2 ring-teal-500/20 card-shadow'
+                : 'bg-white/80 border-slate-200/90 hover:bg-white hover:border-slate-300'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-sm font-bold tracking-wide shrink-0">${escapeHtml(p.policyNumber)}</span>
+                <span class="font-bold text-slate-900 truncate">${titleText}</span>
+              </div>
+              <div class="shrink-0">${typeBadge}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+              <span>${escapeHtml(p.insuredEvent)}</span>
+              <span class="text-slate-300">•</span>
+              <span class="font-semibold text-slate-800">${escapeHtml(p.coverageCap)}</span>
+              <span class="text-slate-300">•</span>
+              ${renewMini}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const activePolicy = filtered.find(p => p.id === selectedId) || filtered[0];
+      renderDetail(activePolicy);
+    }
+
+    function renderDetail(p) {
+      const el = document.getElementById('policy-detail');
+      if (!p) {
+        el.innerHTML = `
+          <div class="p-10 text-center text-slate-400">
+            <p class="text-base font-medium text-slate-600">בחרי פוליסה מהרשימה כדי לראות את הנתונים הקבועים שלה</p>
+          </div>
+        `;
+        return;
+      }
+
+      const isCollective = p.type === 'collective';
+      // Find sibling versions for the same private policy number
+      const siblingVersions = !isCollective
+        ? policies
+            .filter(item => item.type === 'private' && item.policyNumber === p.policyNumber)
+            .sort((a, b) => {
+              const pa = parseFlexibleDate(a.version, false);
+              const pb = parseFlexibleDate(b.version, false);
+              return (pa ? pa.value : 0) - (pb ? pb.value : 0);
+            })
+        : [];
+      const parsedActiveSearch = !isCollective ? parseFlexibleDate(yearSearchQuery, true) : null;
+
+      const versionSwitcherHtml = siblingVersions.length > 1
+        ? `
+          <div class="px-6 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-indigo-900">גרסאות זמינות לפוליסה ${escapeHtml(p.policyNumber)}:</span>
+            ${siblingVersions.map(v => `
+              <button type="button" data-switch-id="${escapeHtml(v.id)}" class="version-switch-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                v.id === p.id
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
+              }">${escapeHtml(v.version || 'ללא גרסה')}</button>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const renewalBlock = p.renews
+        ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-emerald-200/70">
+            <div>
+              <div class="text-xs text-emerald-700 font-medium">תדירות התחדשות</div>
+              <div class="text-base font-bold text-emerald-950 mt-0.5">${escapeHtml(p.renewalFrequency || 'לא צוין')}</div>
+            </div>
+            <div>
+              <div class="text-xs text-emerald-700 font-medium">מועד החידוש הבא</div>
+              <div class="text-base font-bold text-emerald-950 mt-0.5">${escapeHtml(p.nextRenewal || 'לא צוין')}</div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="mt-2 text-xs text-rose-700 font-medium">
+            תקרה חד-פעמית לכל חיי הפוליסה — אין צורך בבדיקת תדירות או מועד חידוש.
+          </div>
+        `;
+
+      const notesHtml = p.notes && p.notes.trim()
+        ? `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-1">הערות ודגשים נוספים</div>
+            <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(p.notes)}</p>
+          </div>
+        `
+        : '';
+
+      const headerBg = isCollective ? 'from-teal-700 to-slate-900' : 'from-indigo-700 to-slate-900';
+
+      el.innerHTML = `
+        <div class="fade-in">
+          <!-- Card Header -->
+          <div class="bg-gradient-to-l ${headerBg} text-white px-6 py-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-xs font-bold tracking-wide">
+                    ${isCollective ? 'קולקטיב · קבוע ללא מהדורות' : `פרט · מהדורה ${escapeHtml(p.version || 'לא צוינה')}`}
+                  </span>
+                  ${parsedActiveSearch ? `
+                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/25 border border-emerald-300/40 text-emerald-100 text-xs font-bold">
+                      ✓ עדכנית נכון ל-${parsedActiveSearch.yearOnly ? parsedActiveSearch.year : parsedActiveSearch.display}
+                    </span>
+                  ` : ''}
+                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2.5">
+                  <span>פוליסה ${escapeHtml(p.policyNumber)}</span>
+                  ${p.policyName && p.policyName !== `פוליסת פרט ${p.policyNumber}` ? `<span class="text-lg font-medium text-white/80">— ${escapeHtml(p.policyName)}</span>` : ''}
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="btn-copy-summary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>העתק תקציר</span>
+                </button>
+                <button id="btn-edit-current" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">ערוך</button>
+                <button id="btn-delete-current" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs font-semibold transition" aria-label="מחק פוליסה">מחק</button>
+              </div>
+            </div>
+          </div>
+
+          ${versionSwitcherHtml}
+
+          <!-- Cheat-Sheet Grid -->
+          <div class="p-6 space-y-4">
+            <!-- Row 1: Insured Event + Drug Definition -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 mb-1">מקרה הביטוח</div>
+                <div class="text-lg font-bold text-slate-900">${escapeHtml(p.insuredEvent)}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 mb-1">הגדרת תרופה בפוליסה</div>
+                <div class="text-lg font-bold text-slate-900">${escapeHtml(p.drugDefinition)}</div>
+              </div>
+            </div>
+
+            <!-- Row 2: Coverage Cap & Renewal -->
+            <div class="p-4 rounded-xl border ${p.renews ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold ${p.renews ? 'text-emerald-800' : 'text-rose-800'} mb-0.5">תקרת כיסוי</div>
+                  <div class="text-2xl font-extrabold ${p.renews ? 'text-emerald-950' : 'text-rose-950'}">${escapeHtml(p.coverageCap)}</div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${p.renews ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                  ${p.renews ? 'תקרה מתחדשת' : 'לא מתחדשת'}
+                </span>
+              </div>
+              ${renewalBlock}
+            </div>
+
+            ${notesHtml}
+
+            <!-- Bottom Row: Clickable Exclusions with Full Wording Drawer -->
+            ${(() => {
+              const exclList = getPolicyExclusions(p);
+              if (exclList.length === 0) {
+                return `
+                  <div class="p-4 rounded-xl border bg-emerald-50/70 border-emerald-200">
+                    <div class="text-xs font-bold text-emerald-800 mb-1">חריגים</div>
+                    <div class="text-base font-bold text-emerald-950">אין חריגים מיוחדים</div>
+                  </div>
+                `;
+              }
+              const validActiveIdx = (activeExclusionIndex !== null && activeExclusionIndex < exclList.length)
+                ? activeExclusionIndex
+                : null;
+              const activeExcl = validActiveIdx !== null ? exclList[validActiveIdx] : null;
+              return `
+                <div class="p-4 rounded-xl border bg-amber-50/80 border-amber-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="text-xs font-bold text-amber-900">חריגים (${exclList.length})</div>
+                    <div class="text-xs text-amber-700">לחצי על חריג לצפייה בנוסח המלא</div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${exclList.map((item, idx) => {
+                      const isActive = idx === validActiveIdx;
+                      return `
+                        <button type="button" data-excl-idx="${idx}" class="excl-detail-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold transition border ${
+                          isActive
+                            ? 'bg-amber-600 text-white border-amber-700 shadow-sm ring-2 ring-amber-500/30'
+                            : 'bg-white text-amber-950 border-amber-300 hover:bg-amber-100/80 hover:border-amber-400'
+                        }">
+                          <span>${escapeHtml(item.title)}</span>
+                          <svg class="w-3.5 h-3.5 transition-transform ${isActive ? 'rotate-180 text-white' : 'text-amber-600'}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                          </svg>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${activeExcl ? `
+                    <div class="mt-3 p-4 rounded-xl bg-white border border-amber-300 shadow-xs fade-in">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-sm font-extrabold text-amber-950">נוסח מלא — ${escapeHtml(activeExcl.title)}</span>
+                        <div class="flex items-center gap-1.5">
+                          ${activeExcl.detail ? `
+                            <button id="btn-copy-excl-detail" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                              <span>העתק נוסח</span>
+                            </button>
+                          ` : ''}
+                          <button id="btn-close-excl-detail" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-md">סגור ✕</button>
+                        </div>
+                      </div>
+                      <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${
+                        activeExcl.detail
+                          ? escapeHtml(activeExcl.detail)
+                          : '<span class="text-slate-400">לא הוזן עדיין נוסח מפורט לחריג זה. לחצי על "ערוך" כדי להוסיף את נוסח הפוליסה המלא.</span>'
+                      }</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })()}
+          </div>
+        </div>
+      `;
+
+      // Attach detail card listeners
+      document.getElementById('btn-copy-summary').addEventListener('click', () => copyPolicySummary(p));
+      document.getElementById('btn-edit-current').addEventListener('click', () => openModal(p));
+      document.getElementById('btn-delete-current').addEventListener('click', () => openDeleteModal(p));
+      document.querySelectorAll('.version-switch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.switchId;
+          activeExclusionIndex = null;
+          renderAll();
+        });
+      });
+      document.querySelectorAll('.excl-detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.exclIdx);
+          activeExclusionIndex = (activeExclusionIndex === idx) ? null : idx;
+          renderDetail(p);
+        });
+      });
+      const copyExclBtn = document.getElementById('btn-copy-excl-detail');
+      if (copyExclBtn) {
+        copyExclBtn.addEventListener('click', () => {
+          const exclList = getPolicyExclusions(p);
+          const item = (activeExclusionIndex !== null) ? exclList[activeExclusionIndex] : null;
+          if (item && item.detail) {
+            copyTextToClipboard(item.detail, 'נוסח החריג הועתק ללוח');
+          }
+        });
+      }
+      const closeExclBtn = document.getElementById('btn-close-excl-detail');
+      if (closeExclBtn) {
+        closeExclBtn.addEventListener('click', () => {
+          activeExclusionIndex = null;
+          renderDetail(p);
+        });
+      }
+    }
+
+    function copyPolicySummary(p) {
+      const lines = [
+        `פוליסה ${p.policyNumber}${p.policyName ? ' — ' + p.policyName : ''} (${p.type === 'collective' ? 'קולקטיב' : 'פרט גרסה ' + (p.version || '')})`,
+        `מקרה הביטוח: ${p.insuredEvent}`,
+        `חריגים: ${getPolicyExclusions(p).length ? getPolicyExclusions(p).map(e => e.title).join(', ') : 'אין חריגים מיוחדים'}`,
+        `תקרה: ${p.coverageCap} — ${p.renews ? `מתחדשת (${p.renewalFrequency || '-'}, חידוש הבא: ${p.nextRenewal || '-'})` : 'לא מתחדשת'}`,
+        `הגדרת תרופה: ${p.drugDefinition}`
+      ];
+      if (p.notes && p.notes.trim()) lines.push(`הערות: ${p.notes.trim()}`);
+      const text = lines.join('\n');
+
+      copyTextToClipboard(text, 'התקציר הועתק ללוח');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('לא ניתן היה להעתיק אוטומטית');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderAll() {
+      renderCounts();
+      updateYearSearchUI();
+      renderList();
+    }
+
+    // --- Modal Logic ---
+    const modalOverlay = document.getElementById('modal-overlay');
+    const form = document.getElementById('policy-form');
+    const versionWrapper = document.getElementById('version-wrapper');
+    const fieldVersion = document.getElementById('field-version');
+    const renewalFields = document.getElementById('renewal-fields');
+
+    function syncSelectWithCustom(selectId, customId, value) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      const options = Array.from(sel.options).map(o => o.value);
+      if (value && options.includes(value)) {
+        sel.value = value;
+        custom.classList.add('hidden');
+        custom.required = false;
+        custom.value = '';
+      } else if (value) {
+        sel.value = '__custom__';
+        custom.classList.remove('hidden');
+        custom.required = true;
+        custom.value = value;
+      } else {
+        sel.selectedIndex = 0;
+        custom.classList.add('hidden');
+        custom.required = false;
+        custom.value = '';
+      }
+    }
+
+    function bindCustomSelect(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      sel.addEventListener('change', () => {
+        if (sel.value === '__custom__') {
+          custom.classList.remove('hidden');
+          custom.required = true;
+          custom.focus();
+        } else {
+          custom.classList.add('hidden');
+          custom.required = false;
+        }
+      });
+    }
+
+    bindCustomSelect('field-event-select', 'field-event-custom');
+    bindCustomSelect('field-drug-select', 'field-drug-custom');
+
+    const exclEditorList = document.getElementById('exclusions-editor-list');
+
+    function addExclusionRow(title = '', detail = '') {
+      const row = document.createElement('div');
+      row.className = 'excl-editor-row p-3 rounded-xl bg-white border border-amber-200 space-y-2';
+      row.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" class="excl-title-input flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="שם קצר (למשל: הריון)" value="${escapeHtml(title)}" />
+          <button type="button" class="btn-remove-excl text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition">הסר</button>
+        </div>
+        <textarea rows="2" class="excl-detail-input w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="נוסח החריג המלא מהפוליסה (ייפתח בלחיצה על החריג)...">${escapeHtml(detail)}</textarea>
+      `;
+      row.querySelector('.btn-remove-excl').addEventListener('click', () => row.remove());
+      exclEditorList.appendChild(row);
+      return row;
+    }
+
+    function populateExclusionRows(list) {
+      exclEditorList.innerHTML = '';
+      list.forEach(item => addExclusionRow(item.title, item.detail));
+    }
+
+    function collectExclusionRows() {
+      return Array.from(exclEditorList.querySelectorAll('.excl-editor-row')).map(row => ({
+        title: row.querySelector('.excl-title-input').value.trim(),
+        detail: row.querySelector('.excl-detail-input').value.trim()
+      })).filter(item => item.title);
+    }
+
+    document.getElementById('btn-add-excl-row').addEventListener('click', () => {
+      const row = addExclusionRow('', '');
+      row.querySelector('.excl-title-input').focus();
+    });
+
+    document.getElementById('exclusion-presets').addEventListener('click', e => {
+      const btn = e.target.closest('.excl-preset-btn');
+      if (!btn) return;
+      const preset = btn.dataset.preset;
+      const row = addExclusionRow(preset, '');
+      row.querySelector('.excl-detail-input').focus();
+    });
+
+    function updateTypeUI() {
+      const typeVal = document.querySelector('input[name="policyType"]:checked').value;
+      if (typeVal === 'private') {
+        versionWrapper.classList.remove('hidden');
+        fieldVersion.required = true;
+      } else {
+        versionWrapper.classList.add('hidden');
+        fieldVersion.required = false;
+      }
+    }
+
+    function updateRenewUI() {
+      const renewsVal = document.querySelector('input[name="policyRenews"]:checked').value;
+      if (renewsVal === 'yes') {
+        renewalFields.classList.remove('hidden');
+      } else {
+        renewalFields.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('input[name="policyType"]').forEach(r => r.addEventListener('change', updateTypeUI));
+    document.querySelectorAll('input[name="policyRenews"]').forEach(r => r.addEventListener('change', updateRenewUI));
+
+    function openModal(policyToEdit) {
+      form.reset();
+      if (policyToEdit) {
+        document.getElementById('modal-title').textContent = `עריכת פוליסה ${policyToEdit.policyNumber}`;
+        document.getElementById('field-id').value = policyToEdit.id;
+        document.querySelector(`input[name="policyType"][value="${policyToEdit.type}"]`).checked = true;
+        document.getElementById('field-number').value = policyToEdit.policyNumber || '';
+        document.getElementById('field-name').value = policyToEdit.policyName || '';
+        document.getElementById('field-version').value = policyToEdit.version || '';
+        syncSelectWithCustom('field-event-select', 'field-event-custom', policyToEdit.insuredEvent);
+        populateExclusionRows(getPolicyExclusions(policyToEdit));
+        syncSelectWithCustom('field-drug-select', 'field-drug-custom', policyToEdit.drugDefinition);
+        document.getElementById('field-cap').value = policyToEdit.coverageCap || '';
+        document.querySelector(`input[name="policyRenews"][value="${policyToEdit.renews ? 'yes' : 'no'}"]`).checked = true;
+        document.getElementById('field-frequency').value = policyToEdit.renewalFrequency || '';
+        document.getElementById('field-next-renewal').value = policyToEdit.nextRenewal || '';
+        document.getElementById('field-notes').value = policyToEdit.notes || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'הוספת פוליסה חדשה';
+        document.getElementById('field-id').value = '';
+        document.querySelector('input[name="policyType"][value="collective"]').checked = true;
+        document.querySelector('input[name="policyRenews"][value="yes"]').checked = true;
+        syncSelectWithCustom('field-event-select', 'field-event-custom', 'תרופה מחוץ לסל');
+        populateExclusionRows([]);
+        syncSelectWithCustom('field-drug-select', 'field-drug-custom', 'חומר כימי או ביולוגי');
+      }
+      updateTypeUI();
+      updateRenewUI();
+      modalOverlay.classList.remove('hidden');
+      document.getElementById('field-number').focus();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.add('hidden');
+    }
+
+    function getSelectValue(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      return sel.value === '__custom__' ? document.getElementById(customId).value.trim() : sel.value;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const existingId = document.getElementById('field-id').value;
+      const type = document.querySelector('input[name="policyType"]:checked').value;
+      const renews = document.querySelector('input[name="policyRenews"]:checked').value === 'yes';
+
+      const record = {
+        id: existingId || 'pol-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        policyNumber: document.getElementById('field-number').value.trim(),
+        policyName: document.getElementById('field-name').value.trim(),
+        version: type === 'private' ? formatUnifiedDate(document.getElementById('field-version').value.trim()) : '',
+        insuredEvent: getSelectValue('field-event-select', 'field-event-custom'),
+        exclusions: collectExclusionRows(),
+        drugDefinition: getSelectValue('field-drug-select', 'field-drug-custom'),
+        coverageCap: document.getElementById('field-cap').value.trim(),
+        renews,
+        renewalFrequency: renews ? document.getElementById('field-frequency').value.trim() : '',
+        nextRenewal: renews ? formatUnifiedDate(document.getElementById('field-next-renewal').value.trim()) : '',
+        notes: document.getElementById('field-notes').value.trim()
+      };
+
+      if (existingId) {
+        const idx = policies.findIndex(p => p.id === existingId);
+        if (idx !== -1) policies[idx] = record;
+        showToast('הפוליסה עודכנה בהצלחה');
+      } else {
+        policies.unshift(record);
+        showToast('פוליסה חדשה נוספה');
+      }
+
+      selectedId = record.id;
+      savePolicies();
+      closeModal();
+      renderAll();
+    });
+
+    // --- Delete Modal ---
+    const deleteModal = document.getElementById('delete-modal');
+
+    function openDeleteModal(p) {
+      pendingDeleteId = p.id;
+      document.getElementById('delete-modal-text').textContent =
+        `למחוק את פוליסה ${p.policyNumber}${p.version ? ' (גרסה ' + p.version + ')' : ''}?`;
+      deleteModal.classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+    }
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+    document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        policies = policies.filter(p => p.id !== pendingDeleteId);
+        savePolicies();
+        showToast('הפוליסה נמחקה');
+        closeDeleteModal();
+        renderAll();
+      }
+    });
+
+    // --- Search, Filters, Export & Import ---
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('btn-clear-search');
+
+    const yearSearchInput = document.getElementById('year-search-input');
+    const clearYearBtn = document.getElementById('btn-clear-year');
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      updateYearSearchUI();
+      renderList();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      yearSearchQuery = '';
+      yearSearchInput.value = '';
+      clearYearBtn.classList.add('hidden');
+      updateYearSearchUI();
+      renderList();
+      searchInput.focus();
+    });
+
+    yearSearchInput.addEventListener('input', () => {
+      yearSearchQuery = yearSearchInput.value;
+      clearYearBtn.classList.toggle('hidden', !yearSearchQuery);
+      updateYearSearchUI();
+      renderList();
+    });
+
+    clearYearBtn.addEventListener('click', () => {
+      yearSearchQuery = '';
+      yearSearchInput.value = '';
+      clearYearBtn.classList.add('hidden');
+      updateYearSearchUI();
+      renderList();
+      yearSearchInput.focus();
+    });
+
+    document.getElementById('edition-quick-pills').addEventListener('click', e => {
+      const btn = e.target.closest('.edition-pill');
+      if (!btn) return;
+      yearSearchQuery = btn.dataset.edition || '';
+      yearSearchInput.value = yearSearchQuery;
+      clearYearBtn.classList.toggle('hidden', !yearSearchQuery);
+      updateYearSearchUI();
+      renderList();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById('policy-list').addEventListener('click', e => {
+      const btn = e.target.closest('.policy-item');
+      if (!btn) return;
+      selectedId = btn.dataset.policyId;
+      activeExclusionIndex = null;
+      renderAll();
+    });
+
+    document.getElementById('btn-add-policy').addEventListener('click', () => openModal(null));
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+    modalOverlay.addEventListener('click', e => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    deleteModal.addEventListener('click', e => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!modalOverlay.classList.contains('hidden')) closeModal();
+        else if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+      } else if (e.key === '/' && document.activeElement !== searchInput && modalOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(policies, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'policies_backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('קובץ גיבוי ירד בהצלחה');
+    });
+
+    document.getElementById('file-import').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error('invalid');
+          policies = imported.map(normalizePolicyDates);
+          selectedId = policies.length ? policies[0].id : null;
+          savePolicies();
+          renderAll();
+          showToast(`יובאו ${policies.length} פוליסות בהצלחה`);
+        } catch (err) {
+          showToast('קובץ הייבוא אינו תקין');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial render
+    renderAll();
+    searchInput.focus();
+  </script>
+</body>
+</html>
